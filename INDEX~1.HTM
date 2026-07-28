@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deutsch A1 — Módulo 1 (sein)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    header p {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 32px 24px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .phrase {
+      font-size: 32px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 8px;
+      line-height: 1.3;
+    }
+
+    .translation {
+      text-align: center;
+      color: var(--muted);
+      font-size: 16px;
+      margin-bottom: 28px;
+      font-style: italic;
+    }
+
+    .controls {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 130px;
+      justify-content: center;
+    }
+
+    button:hover:not(:disabled) {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    button.mic.listening {
+      background: var(--danger);
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .feedback {
+      min-height: 60px;
+      padding: 16px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 15px;
+      margin-bottom: 20px;
+      background: rgba(255, 255, 255, 0.03);
+      transition: all 0.3s;
+    }
+
+    .feedback.correct {
+      background: rgba(34, 197, 94, 0.15);
+      color: var(--success);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .feedback.wrong {
+      background: rgba(239, 68, 68, 0.15);
+      color: var(--danger);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .feedback small {
+      display: block;
+      color: var(--muted);
+      margin-top: 4px;
+      font-size: 13px;
+    }
+
+    .nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+    }
+
+    .nav button {
+      min-width: auto;
+      padding: 10px 16px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 14px;
+    }
+
+    .nav button:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .counter {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>🇩🇪 Deutsch A1</h1>
+      <p>Módulo 1 — Verbo <strong>sein</strong> (ser/estar)</p>
+    </header>
+
+    <div class="card">
+      <div class="phrase" id="phrase">—</div>
+      <div class="translation" id="translation">—</div>
+
+      <div class="controls">
+        <button id="btn-listen">🔊 Ouvir</button>
+        <button id="btn-speak" class="mic">🎤 Falar</button>
+      </div>
+
+      <div class="feedback" id="feedback">Clique em "Ouvir" para começar.</div>
+
+      <div class="nav">
+        <button id="btn-prev">← Anterior</button>
+        <span class="counter" id="counter">1 / 4</span>
+        <button id="btn-next">Próximo →</button>
+      </div>
+    </div>
+
+    <footer>
+      Pronúncia: ElevenLabs · Reconhecimento: Web Speech API (de-DE)
+    </footer>
+  </div>
+
+  <script>
+    // === Frases do Módulo 1 (verbo sein) ===
+    const phrases = [
+      { de: 'Ich bin müde.',        pt: 'Eu estou cansado.' },
+      { de: 'Ich bin hier.',        pt: 'Eu estou aqui.' },
+      { de: 'Bist du müde?',        pt: 'Você está cansado?' },
+      { de: 'Ich bin nicht müde.',  pt: 'Eu não estou cansado.' }
+    ];
+
+    let currentIndex = 0;
+    let audioCache = {}; // cacheia blobs para evitar chamadas repetidas
+
+    const phraseEl      = document.getElementById('phrase');
+    const translationEl = document.getElementById('translation');
+    const feedbackEl    = document.getElementById('feedback');
+    const counterEl     = document.getElementById('counter');
+    const btnListen     = document.getElementById('btn-listen');
+    const btnSpeak      = document.getElementById('btn-speak');
+    const btnPrev       = document.getElementById('btn-prev');
+    const btnNext       = document.getElementById('btn-next');
+
+    function render() {
+      const p = phrases[currentIndex];
+      phraseEl.textContent      = p.de;
+      translationEl.textContent = p.pt;
+      counterEl.textContent     = `${currentIndex + 1} / ${phrases.length}`;
+      btnPrev.disabled = currentIndex === 0;
+      btnNext.disabled = currentIndex === phrases.length - 1;
+      setFeedback('Clique em "Ouvir" ou "Falar".', '');
+    }
+
+    function setFeedback(msg, type = '') {
+      feedbackEl.textContent = '';
+      feedbackEl.className = 'feedback' + (type ? ' ' + type : '');
+      feedbackEl.textContent = msg;
+    }
+
+    // === Ouvir: chama backend /speak ===
+    async function listen() {
+      const text = phrases[currentIndex].de;
+      btnListen.disabled = true;
+      setFeedback('Gerando áudio...');
+
+      try {
+        let blob = audioCache[text];
+        if (!blob) {
+          const res = await fetch('/speak', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ text })
+          });
+          if (!res.ok) throw new Error('Falha na API: ' + res.status);
+          blob = await res.blob();
+          audioCache[text] = blob;
+        }
+
+        const url = URL.createObjectURL(blob);
+        const audio = new Audio(url);
+        audio.play();
+        setFeedback('🔊 Ouvindo... tente repetir em seguida.');
+      } catch (err) {
+        console.error(err);
+        setFeedback('Erro ao reproduzir áudio. Verifique backend/API key.', 'wrong');
+      } finally {
+        btnListen.disabled = false;
+      }
+    }
+
+    // === Falar: Web Speech API ===
+    function speak() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        setFeedback('Reconhecimento de voz não suportado neste navegador. Use Chrome/Edge.', 'wrong');
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'de-DE';
+      recognition.interimResults = false;
+      recognition.maxAlternatives = 3;
+
+      btnSpeak.classList.add('listening');
+      btnSpeak.disabled = true;
+      setFeedback('🎤 Ouvindo você... fale agora.');
+
+      recognition.onresult = (event) => {
+        const results = Array.from(event.results[0]).map(r => r.transcript);
+        const spoken  = results[0];
+        const target  = phrases[currentIndex].de;
+
+        const norm = (s) => s.toLowerCase()
+          .replace(/[.,!?;:]/g, '')
+          .replace(/ß/g, 'ss')
+          .trim();
+
+        const matched = results.some(r => norm(r) === norm(target));
+        const similarity = tokenSimilarity(norm(spoken), norm(target));
+
+        if (matched || similarity >= 0.8) {
+          setFeedback(`✅ Correto! Você disse: "${spoken}"`, 'correct');
+        } else if (similarity >= 0.5) {
+          feedbackEl.className = 'feedback wrong';
+          feedbackEl.innerHTML = `⚠️ Quase lá. Tente novamente.<small>Você disse: "${spoken}" · Alvo: "${target}"</small>`;
+        } else {
+          feedbackEl.className = 'feedback wrong';
+          feedbackEl.innerHTML = `❌ Tente novamente.<small>Você disse: "${spoken}" · Alvo: "${target}"</small>`;
+        }
+      };
+
+      recognition.onerror = (e) => {
+        setFeedback('Erro no reconhecimento: ' + e.error, 'wrong');
+      };
+
+      recognition.onend = () => {
+        btnSpeak.classList.remove('listening');
+        btnSpeak.disabled = false;
+      };
+
+      recognition.start();
+    }
+
+    // Similaridade simples por tokens (Jaccard)
+    function tokenSimilarity(a, b) {
+      const ta = new Set(a.split(/\s+/).filter(Boolean));
+      const tb = new Set(b.split(/\s+/).filter(Boolean));
+      if (ta.size === 0 || tb.size === 0) return 0;
+      const inter = [...ta].filter(x => tb.has(x)).length;
+      const union = new Set([...ta, ...tb]).size;
+      return inter / union;
+    }
+
+    // === Navegação ===
+    btnPrev.addEventListener('click', () => {
+      if (currentIndex > 0) { currentIndex--; render(); }
+    });
+    btnNext.addEventListener('click', () => {
+      if (currentIndex < phrases.length - 1) { currentIndex++; render(); }
+    });
+    btnListen.addEventListener('click', listen);
+    btnSpeak.addEventListener('click', speak);
+
+    render();
+  </script>
+</body>
+</html>
